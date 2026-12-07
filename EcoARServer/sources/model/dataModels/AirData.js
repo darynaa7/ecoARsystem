@@ -1,17 +1,11 @@
-// models/UserEnvironmentData.js
 const { DataTypes } = require('sequelize');
 const db = require('../../data/DBase');
 
-const UserEnvironmentData = db.define('UserEnvironmentData', {
+const AirData = db.define('EnvironmentData', {
     id: {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-    },
-
-    userId: {
-        type: DataTypes.UUID,
-        allowNull: false,
     },
 
     lat: {
@@ -43,4 +37,4 @@ const UserEnvironmentData = db.define('UserEnvironmentData', {
     timestamps: true
 });
 
-module.exports = UserEnvironmentData;
+module.exports = AirData;

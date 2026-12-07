@@ -3,15 +3,23 @@ const express = require('express');
 require('dotenv').config();
 const authRouter = require('../authentification/AuthRouter');
 const fileRouter = require('../file/FileRouter');
-const environmentRouter = require('../environment/EnvironmentDataRouter');
+const environmentRouter = require('../air/EnvironmentDataRouter');
 const mapRouter = require('../mapData/MapRouter');
 
 const db = require('../../data/DBase');
 const cors = require("cors");
 const {Server} = require("socket.io")
 const cookieParser= require("cookie-parser");
+const soilRouter = require("../soil/SoilRouter");
+const recommendationRouter = require("../recommendations/AiRouter");
+const waterRouter = require("../water/WaterRouter");
+const allDataRouter = require("../allData/AllDataRouter");
 
 require('../../model/dataModels/User');
+require('../../model/dataModels/UserList');
+require('../../model/dataModels/AirList');
+require('../../model/dataModels/SoilList');
+require('../../model/dataModels/WaterList');
 
 const corsOptions = {
     origin: 'http://localhost:3000',
@@ -57,7 +65,11 @@ async function startDb(serverPort) {
         app.use("/file", fileRouter)
         app.use("/environment",  environmentRouter);
         app.use("/map", mapRouter)
-
+        app.use("/soil", soilRouter);
+        app.use("/recommendations", recommendationRouter);
+        app.use("/water", waterRouter);
+        app.use("/all", allDataRouter);
+        app.use("/all", allDataRouter);
 
         io.on("connection", (socket) => {
             module.exports.mainSocket = socket
@@ -94,3 +106,5 @@ module.exports = {
     startDb,
     setServerPort
 }
+
+
