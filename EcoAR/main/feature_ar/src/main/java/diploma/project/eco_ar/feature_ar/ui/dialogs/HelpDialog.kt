@@ -9,18 +9,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import diploma.project.eco_ar.core.domain.model.AirQuality
+import androidx.compose.ui.window.DialogProperties
+import diploma.project.eco_ar.core.domain.model.Condition
 import diploma.project.eco_ar.core.ui.theme.LocalColorTheme
 import diploma.project.eco_ar.core.ui.theme.robotoTextStyle
 import diploma.project.eco_ar.feature_ar.R
@@ -32,15 +33,15 @@ fun HelpDialog(
 ) {
     if (!isShown) return
 
-    val context = LocalContext.current
     val colorTheme = LocalColorTheme.current
 
     Dialog(
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .width(340.dp)
                 .background(colorTheme.colorBackground, RoundedCornerShape(16.dp))
                 .padding(20.dp)
                 .clickable(
@@ -53,7 +54,7 @@ fun HelpDialog(
         ) {
             Text(
                 text = stringResource(R.string.reference),
-                style = robotoTextStyle(28.sp),
+                style = robotoTextStyle(24.sp),
                 color = colorTheme.colorTextDark
             )
             Text(
@@ -61,7 +62,7 @@ fun HelpDialog(
                 style = robotoTextStyle(16.sp),
                 color = colorTheme.colorTextDark
             )
-            AirQuality.entries.forEach {
+            Condition.entries.forEach {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -69,12 +70,12 @@ fun HelpDialog(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
-                            .background(it.color, CircleShape)
+                            .size(20.dp)
+                            .background(it.backgroundColor, CircleShape)
                     )
                     Text(
-                        text = it.toString(context),
-                        style = robotoTextStyle(20.sp),
+                        text = it.toString(),
+                        style = robotoTextStyle(16.sp),
                         color = colorTheme.colorTextDark
                     )
                 }

@@ -3,7 +3,6 @@ package diploma.project.eco_ar.feature_profile.ui.viewModel.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import diploma.project.eco_ar.core.data.UserOutLogger
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,7 +10,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@OptIn(FlowPreview::class)
 class SettingsViewModel(
     private val userOutLogger: UserOutLogger
 ) : ViewModel() {

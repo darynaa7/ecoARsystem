@@ -1,6 +1,7 @@
 package diploma.project.eco_ar.core.ui.navigation.routes
 
 import androidx.compose.runtime.mutableStateListOf
+import diploma.project.eco_ar.core.domain.model.SuperInfoLayer
 import diploma.project.eco_ar.core.ui.navigation.nested.NestedRoute
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -14,6 +15,10 @@ sealed interface MainRoutes {
         data object Home : NestedRoute()
         @Serializable
         data object ARCamera : NestedRoute()
+        @Serializable
+        data object Info : NestedRoute()
+        @Serializable
+        data class SaveReport(val toSaveType: SuperInfoLayer) : NestedRoute()
     }
 
     @Serializable
@@ -35,7 +40,9 @@ sealed interface MainRoutes {
         @Serializable
         data object ProfileEdit : NestedRoute()
         @Serializable
-        data object Reports : NestedRoute()
+        data object SelectReportsType : NestedRoute()
+        @Serializable
+        data class Reports(val reportsType: SuperInfoLayer) : NestedRoute()
         @Serializable
         data object Settings : NestedRoute()
         @Serializable

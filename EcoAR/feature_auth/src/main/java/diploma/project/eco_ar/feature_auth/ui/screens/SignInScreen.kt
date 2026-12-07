@@ -55,6 +55,7 @@ fun SignInScreen(
             labelText = stringResource(R.string.name),
             leadingIconResId = diploma.project.eco_ar.core.R.drawable.icon_mail
         )
+        Spacer(10.dp)
         PasswordTextField(
             modifier = Modifier.fillMaxWidth(),
             text = uiState.password,

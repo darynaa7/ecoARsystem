@@ -1,10 +1,7 @@
 package diploma.project.eco_ar.feature_ar.ui.screens
 
 import android.Manifest
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -20,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import diploma.project.eco_ar.core.ui.components.buttons.VectorButton
-import diploma.project.eco_ar.core.ui.components.card.SelectionCard
 import diploma.project.eco_ar.core.ui.components.topBar.TopBar
 import diploma.project.eco_ar.core.ui.permissions.rememberAndroidPermission
 import diploma.project.eco_ar.core.ui.permissions.rememberAndroidPermissions
@@ -29,14 +24,13 @@ import diploma.project.eco_ar.core.ui.snackbar.LocalSnackbarState
 import diploma.project.eco_ar.core.ui.snackbar.SnackbarType
 import diploma.project.eco_ar.core.ui.theme.LocalColorTheme
 import diploma.project.eco_ar.feature_ar.R
-import diploma.project.eco_ar.feature_ar.domain.InfoLayer
+import diploma.project.eco_ar.feature_ar.ui.components.BottomButtonsPanel
 import diploma.project.eco_ar.feature_ar.ui.components.CameraPreview
 import diploma.project.eco_ar.feature_ar.ui.components.CylinderScene
 import diploma.project.eco_ar.feature_ar.ui.dialogs.HelpDialog
-import diploma.project.eco_ar.feature_ar.ui.dialogs.InfoDialog
-import diploma.project.eco_ar.feature_ar.ui.viewModel.ARAction
-import diploma.project.eco_ar.feature_ar.ui.viewModel.ARUiAction
-import diploma.project.eco_ar.feature_ar.ui.viewModel.ARUiState
+import diploma.project.eco_ar.feature_ar.ui.viewModel.ar.ARAction
+import diploma.project.eco_ar.feature_ar.ui.viewModel.ar.ARUiAction
+import diploma.project.eco_ar.feature_ar.ui.viewModel.ar.ARUiState
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
@@ -72,7 +66,6 @@ fun ARScreen(
         }
     )
 
-    var isInfoDialogShown by rememberSaveable { mutableStateOf(false) }
     var isHelpDialogShown by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -111,56 +104,25 @@ fun ARScreen(
                 onUiAction(ARUiAction.NavigateBack)
             }
         )
-        Column(
+        BottomButtonsPanel(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.Bottom),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                VectorButton(
-                    vectorResId = diploma.project.eco_ar.core.R.drawable.icon_info_circled,
-                    tint = colorTheme.colorWhite,
-                    onClick = {
-                        isInfoDialogShown = true
-                    }
-                )
-                VectorButton(
-                    vectorResId = diploma.project.eco_ar.core.R.drawable.icon_help_circled,
-                    tint = colorTheme.colorWhite,
-                    onClick = {
-                        isHelpDialogShown = true
-                    }
-                )
+            selectedLayer = uiState.infoLayer,
+            showInfoButton = locationPermission.isGranted,
+            onLayerSelected = { layer ->
+                onAction(ARAction.SetInfoLayer(layer))
+            },
+            onInfoDialogOpened = {
+                onUiAction(ARUiAction.NavigateToInfo)
+            },
+            onHelpDialogOpened = {
+                isHelpDialogShown = true
             }
-            SelectionCard(
-                modifier = Modifier.fillMaxWidth(),
-                selectedIndex = uiState.infoLayer.ordinal,
-                values = InfoLayer.names(),
-                onSelected = { index ->
-                    onAction(ARAction.SetInfoLayer(InfoLayer.entries[index]))
-                }
-            )
-        }
+        )
     }
-
-    InfoDialog(
-        isShown = isInfoDialogShown,
-        report = uiState.potentialReport,
-        onDismiss = {
-            isInfoDialogShown = false
-        },
-        onSaveReport = {
-            onAction(ARAction.SaveReport)
-            isInfoDialogShown = false
-        }
-    )
 
     HelpDialog(
         isShown = isHelpDialogShown,

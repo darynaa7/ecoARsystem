@@ -22,6 +22,7 @@ import diploma.project.eco_ar.feature_auth.ui.viewModel.signUp.SignUpViewModel
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import kotlin.time.Duration.Companion.seconds
 
 fun EntryProviderScope<NavKey>.addAuthRoutes(backStack: NestedRoutesBackStack) {
     entry<AuthRoutes.SignIn> {
@@ -40,7 +41,7 @@ fun EntryProviderScope<NavKey>.addAuthRoutes(backStack: NestedRoutesBackStack) {
         LoaderController(uiState.isLoading)
 
         LaunchedEffect(Unit) {
-            delay(1000)
+            delay(1.seconds)
             authRepository.clearSavedAndSessionUserData()
         }
 

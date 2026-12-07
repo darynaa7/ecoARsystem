@@ -34,9 +34,9 @@ val HttpClient = HttpClient(Android) {
         }
     }
     install(HttpTimeout) {
-        requestTimeoutMillis = 10_000
+        requestTimeoutMillis = 60_000
         connectTimeoutMillis = 10_000
-        socketTimeoutMillis = 100_000
+        socketTimeoutMillis = 120_000
     }
     install(HttpRequestRetry) {
         maxRetries = 1

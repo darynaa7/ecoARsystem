@@ -1,10 +1,13 @@
 package diploma.project.eco_ar.core.ui.components.textField
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
@@ -20,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import diploma.project.eco_ar.core.domain.validation.ValidationError
 import diploma.project.eco_ar.core.ui.modifier.shake
+import diploma.project.eco_ar.core.ui.theme.LocalColorTheme
 import diploma.project.eco_ar.core.ui.theme.getTextFieldColors
 import diploma.project.eco_ar.core.ui.theme.interTextStyle
 import kotlinx.coroutines.launch
@@ -33,8 +38,12 @@ fun TextField(
     maxLines: Int,
     labelText: String? = null,
     leadingIconResId: Int? = null, // Vector icon
-    trailingIconResId: Int? = null // Vector icon
+    onLeadingIconClick: (() -> Unit)? = null,
+    trailingIconResId: Int? = null, // Vector icon
+    onTrailingIconClick: (() -> Unit)? = null
 ) {
+    val colorTheme = LocalColorTheme.current
+
     val coroutineScope = rememberCoroutineScope()
 
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
@@ -79,19 +88,33 @@ fun TextField(
         singleLine = maxLines == 1,
         isError = currentError != null,
         colors = getTextFieldColors(),
-        label = {
-            Text(
-                text = labelText ?: ""
-            )
+        label = labelText?.let {
+            {
+                Text(
+                    text = it
+                )
+            }
         },
-        supportingText = {
-            Text(
-                text = currentError?.message ?: ""
-            )
+        supportingText = currentError?.message?.let {
+            {
+                Text(
+                    text = it
+                )
+            }
         },
         leadingIcon = leadingIconResId?.let {
             {
                 Icon(
+                    modifier = onLeadingIconClick?.let {
+                        Modifier
+                            .clip(CircleShape)
+                            .clickable(
+                                interactionSource = null,
+                                indication = ripple(color = colorTheme.colorTextDark),
+                                enabled = onTextChanged != null,
+                                onClick = onLeadingIconClick
+                            )
+                    } ?: Modifier,
                     imageVector = ImageVector.vectorResource(it),
                     contentDescription = null
                 )
@@ -100,6 +123,16 @@ fun TextField(
         trailingIcon = trailingIconResId?.let {
             {
                 Icon(
+                    modifier = onTrailingIconClick?.let {
+                        Modifier
+                            .clip(CircleShape)
+                            .clickable(
+                                interactionSource = null,
+                                indication = ripple(color = colorTheme.colorTextDark),
+                                enabled = onTextChanged != null,
+                                onClick = onTrailingIconClick
+                            )
+                    } ?: Modifier,
                     imageVector = ImageVector.vectorResource(it),
                     contentDescription = null
                 )
@@ -116,7 +149,9 @@ fun TextField(
     error: ValidationError? = null,
     labelText: String? = null,
     leadingIconResId: Int? = null, // Vector icon
-    trailingIconResId: Int? = null // Vector icon
+    onLeadingIconClick: (() -> Unit)? = null,
+    trailingIconResId: Int? = null, // Vector icon
+    onTrailingIconClick: (() -> Unit)? = null
 ) {
     TextField(
         modifier = modifier,
@@ -126,6 +161,8 @@ fun TextField(
         labelText = labelText,
         maxLines = 1,
         leadingIconResId = leadingIconResId,
-        trailingIconResId = trailingIconResId
+        onLeadingIconClick = onLeadingIconClick,
+        trailingIconResId = trailingIconResId,
+        onTrailingIconClick = onTrailingIconClick
     )
 }

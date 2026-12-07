@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
 class MapViewModel(
@@ -36,7 +37,7 @@ class MapViewModel(
         uiState
             .map { it.searchText }
             .distinctUntilChanged()
-            .debounce(300)
+            .debounce(300.milliseconds)
             .onEach { text ->
                 searchCities(text)
             }
@@ -63,7 +64,13 @@ class MapViewModel(
     private fun fetchDataForMapPoint(latLng: LatLng) {
         getMapPointsJob?.cancel()
         getMapPointsJob = viewModelScope.launch {
-            weatherDataRepository.getLocationAirQualityData(latLng.latitude, latLng.longitude)
+            _uiState.update {
+                it.copy(
+                    mapPointRequestedFor = latLng
+                )
+            }
+
+            weatherDataRepository.getMapDataForLocation(latLng.latitude, latLng.longitude)
                 .onSuccess { report ->
                     _uiState.update {
                         it.copy(
@@ -71,13 +78,20 @@ class MapViewModel(
                         )
                     }
                 }
+
+            _uiState.update {
+                it.copy(
+                    mapPointRequestedFor = null
+                )
+            }
         }
     }
 
     private fun clearDataForMapPoint() {
         _uiState.update {
             it.copy(
-                mapPointData = null
+                mapPointData = null,
+                mapPointRequestedFor = null
             )
         }
     }

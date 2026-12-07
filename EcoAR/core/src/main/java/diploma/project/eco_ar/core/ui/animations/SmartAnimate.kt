@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun smartAnimateFloatAsState(
@@ -41,7 +42,7 @@ fun smartAnimateFloatAsState(
             delayedIsActive = true
         } else {
             while (delayedIsActive && value.value > activeValue) {
-                delay(20)
+                delay(20.milliseconds)
             }
 
             delayedIsActive = false

@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue.Expanded
+import androidx.compose.material3.SheetValue.Hidden
+import androidx.compose.material3.SheetValue.PartiallyExpanded
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -28,7 +31,14 @@ fun BottomSheetDialog(
 ) {
     val colorTheme = LocalColorTheme.current
 
-    val sheetDialogState = rememberModalBottomSheetState(skipPartiallyExpanded)
+    val sheetDialogState = rememberBottomSheetState(
+        initialValue = Hidden,
+        enabledValues = if (skipPartiallyExpanded) {
+            setOf(Hidden, Expanded)
+        } else {
+            setOf(Hidden, PartiallyExpanded, Expanded)
+        }
+    )
 
     LaunchedEffect(isShown) {
         if (isShown) {

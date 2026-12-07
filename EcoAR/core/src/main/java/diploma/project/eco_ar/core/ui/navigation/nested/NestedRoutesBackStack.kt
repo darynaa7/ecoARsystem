@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 
+@Suppress("unused")
 @Stable
 class NestedRoutesBackStack(startRoute: NestedRoute) {
 

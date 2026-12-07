@@ -46,6 +46,7 @@ import diploma.project.eco_ar.core.ui.snackbar.SnackbarType
 import diploma.project.eco_ar.core.ui.theme.LocalColorTheme
 import diploma.project.eco_ar.feature_map.ui.components.GoogleMapButton
 import diploma.project.eco_ar.feature_map.ui.components.GoogleMapPoint
+import diploma.project.eco_ar.feature_map.ui.components.GoogleMapPointLoader
 import diploma.project.eco_ar.feature_map.ui.components.PredictionsSearchTextField
 import diploma.project.eco_ar.feature_map.ui.miscellaneous.setGoogleMapsCameraOnMyLocation
 import diploma.project.eco_ar.feature_map.ui.viewModel.MapAction
@@ -70,7 +71,7 @@ fun MapScreen(
     val cameraPositionState = rememberCameraPositionState()
     var cameraCenteredOnMyLocation by rememberSaveable { mutableStateOf(false) }
 
-    val pleaseAllowFineLocationText = stringResource(diploma.project.eco_ar.feature_map.R.string.please_allow_fine_location_please)
+    val pleaseAllowFineLocationText = stringResource(R.string.please_allow_fine_location_please)
 
     val locationPermission = rememberAndroidPermissions(
         names = persistentListOf(
@@ -137,6 +138,12 @@ fun MapScreen(
                 onAction(MapAction.FetchDataForMapPoint(latLan))
             }
         ) {
+            uiState.mapPointRequestedFor?.let { latLng ->
+                GoogleMapPointLoader(
+                    latitude = latLng.latitude,
+                    longitude = latLng.longitude
+                )
+            }
             uiState.mapPointData?.let { (latLng, report) ->
                 GoogleMapPoint(
                     latitude = latLng.latitude,

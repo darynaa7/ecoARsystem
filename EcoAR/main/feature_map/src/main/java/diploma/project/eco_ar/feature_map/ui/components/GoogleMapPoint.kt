@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,16 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMapComposable
 import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.rememberUpdatedMarkerState
-import diploma.project.eco_ar.core.domain.model.AirQualityReport
+import diploma.project.eco_ar.core.domain.model.reports.MapAirSoilReport
 import diploma.project.eco_ar.core.ui.components.miscellaneous.Spacer
 import diploma.project.eco_ar.core.ui.modifier.shadow
 import diploma.project.eco_ar.core.ui.theme.LocalColorTheme
@@ -41,16 +42,15 @@ import diploma.project.eco_ar.feature_map.R
 fun GoogleMapPoint(
     latitude: Double,
     longitude: Double,
-    report: AirQualityReport,
+    report: MapAirSoilReport,
     onClose: () -> Unit
 ) {
-    val context = LocalContext.current
     val colorTheme = LocalColorTheme.current
 
     val state = rememberUpdatedMarkerState(LatLng(latitude, longitude))
 
     MarkerComposable(
-        latitude, longitude, report,
+        latitude, longitude, report.coordinates,
         state = state
     ) {
         Column(
@@ -78,65 +78,111 @@ fun GoogleMapPoint(
                     onClick = {},
                     onLongClick = onClose
                 )
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(16.dp)
         ) {
             Text(
                 text = stringResource(R.string.location, report.location),
-                style = robotoTextStyle(16.sp),
+                style = robotoTextStyle(16.sp, FontWeight.Bold),
                 color = colorTheme.colorTextDark
             )
+            Spacer(8.dp)
             Text(
                 text = String.format(
                     LocalLocale.current.platformLocale,
                     stringResource(R.string.coordinates_4f_4f),
                     latitude, longitude
                 ),
-                style = robotoTextStyle(16.sp),
+                style = robotoTextStyle(12.sp),
                 color = colorTheme.colorTextDark
             )
+            Spacer(6.dp)
+            HorizontalDivider()
+            Spacer(6.dp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Повітря",
+                    style = robotoTextStyle(16.sp, FontWeight.Bold),
+                    color = colorTheme.colorTextDark
+                )
+                Spacer(1f)
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .background(report.getCondition().backgroundColor, CircleShape)
+                )
+                Text(
+                    text = report.getCondition().toString(),
+                    style = robotoTextStyle(12.sp),
+                    color = colorTheme.colorTextDark
+                )
+            }
+            Spacer(8.dp)
             Text(
                 text = stringResource(
                     R.string.pollution_level,
                     report.aqi
                 ),
-                style = robotoTextStyle(16.sp),
+                style = robotoTextStyle(12.sp),
                 color = colorTheme.colorTextDark
             )
+            Spacer(8.dp)
             Text(
                 text = stringResource(
                     R.string.air_temperature,
                     report.temperature
                 ),
-                style = robotoTextStyle(16.sp),
+                style = robotoTextStyle(12.sp),
                 color = colorTheme.colorTextDark
             )
+            Spacer(8.dp)
             Text(
                 text = stringResource(
                     R.string.level_of_humidity,
                     report.humidity
                 ),
-                style = robotoTextStyle(16.sp),
+                style = robotoTextStyle(12.sp),
                 color = colorTheme.colorTextDark
             )
+            Spacer(8.dp)
             Text(
                 text = "Швидкість вітру: ${report.windSpeed} м/с",
-                style = robotoTextStyle(16.sp),
+                style = robotoTextStyle(12.sp),
                 color = colorTheme.colorTextDark
             )
-            Spacer(4.dp)
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .background(report.getAirQuality().color, CircleShape)
-                )
+            if (report.soilAvailable) {
+                Spacer(6.dp)
+                HorizontalDivider()
+                Spacer(6.dp)
                 Text(
-                    text = report.getAirQuality().toString(context),
-                    style = robotoTextStyle(16.sp),
+                    text = "Ґрунт",
+                    style = robotoTextStyle(16.sp, FontWeight.Bold),
+                    color = colorTheme.colorTextDark
+                )
+                Spacer(8.dp)
+                Text(
+                    text = "ph: ${report.ph}",
+                    style = robotoTextStyle(12.sp),
+                    color = colorTheme.colorTextDark
+                )
+                Spacer(8.dp)
+                Text(
+                    text = "Вуглець: ${report.organicCarbon}%",
+                    style = robotoTextStyle(12.sp),
+                    color = colorTheme.colorTextDark
+                )
+                Spacer(8.dp)
+                Text(
+                    text = "Азот: ${report.nitrogen}%",
+                    style = robotoTextStyle(12.sp),
+                    color = colorTheme.colorTextDark
+                )
+                Spacer(8.dp)
+                Text(
+                    text = "Глина: ${report.clay}%",
+                    style = robotoTextStyle(12.sp),
                     color = colorTheme.colorTextDark
                 )
             }

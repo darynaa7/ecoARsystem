@@ -1,17 +1,13 @@
 package diploma.project.eco_ar.feature_profile.ui.viewModel.profileEdit
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.core.net.toFile
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import diploma.project.eco_ar.core.data.repository.UserDataRepository
 import diploma.project.eco_ar.core.domain.validation.ValidationChecker
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +18,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 
-@OptIn(FlowPreview::class)
 class ProfileEditViewModel(
     private val validationChecker: ValidationChecker,
     private val userDataRepository: UserDataRepository

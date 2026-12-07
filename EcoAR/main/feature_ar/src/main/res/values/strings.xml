@@ -26,6 +26,6 @@
     <string name="ar_review">AR Огляд</string>
     <string name="information">Інформація</string>
     <string name="reference">Довідка</string>
-    <string name="reference_desc_1">Цей режим відображає показники якості повітря прямо у просторі через камеру.\nКольорові маркери відображають рівень забруднення:</string>
-    <string name="reference_desc_2">Щоб змінити показник, відкрийте шари.</string>
+    <string name="reference_desc_1">Цей режим відображає показники якості повітря, ґрунту та найближчої до вас водойми прямо у просторі через камеру.\nКольорові маркери відображають рівень забруднення:</string>
+    <string name="reference_desc_2">Щоб змінити показник, оберіть повітря, ґрунт або водойму та відкрийте шари даних.</string>
 </resources>

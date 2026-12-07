@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.IntOffset
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 fun Modifier.shake(key: Any?) = composed {
     val density = LocalDensity.current
@@ -34,7 +35,7 @@ fun Modifier.shake(key: Any?) = composed {
                 targetY = nextFloat() * (nextInt() % 5) * density.density
             }
 
-            delay(20)
+            delay(20.milliseconds)
         }
 
         targetX = 0f

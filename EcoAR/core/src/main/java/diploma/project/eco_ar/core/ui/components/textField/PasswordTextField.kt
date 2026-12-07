@@ -23,6 +23,7 @@ import diploma.project.eco_ar.core.ui.modifier.shake
 import diploma.project.eco_ar.core.ui.theme.getTextFieldColors
 import diploma.project.eco_ar.core.ui.theme.interTextStyle
 
+@Suppress("DEPRECATION")
 @Composable
 fun PasswordTextField(
     modifier: Modifier = Modifier,

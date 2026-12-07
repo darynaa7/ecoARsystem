@@ -1,164 +1,219 @@
 package diploma.project.eco_ar.feature_profile.ui.viewModel.reports
 
 import android.content.Context
-import android.content.Intent
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.pdf.PdfDocument
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import diploma.project.eco_ar.core.data.mappers.ReportMapper
-import diploma.project.eco_ar.core.domain.string.StringProvider
-import diploma.project.eco_ar.feature_profile.R
-import diploma.project.eco_ar.core.data.repository.ReportsRepository
+import diploma.project.eco_ar.core.data.repository.AirReportsRepository
+import diploma.project.eco_ar.core.data.repository.SoilReportsRepository
+import diploma.project.eco_ar.core.data.repository.WaterReportsRepository
+import diploma.project.eco_ar.core.domain.model.SuperInfoLayer
+import diploma.project.eco_ar.core.domain.model.reports.list.AirReportsList
+import diploma.project.eco_ar.core.domain.model.reports.list.SoilReportsList
+import diploma.project.eco_ar.core.domain.model.reports.list.WaterReportsList
+import diploma.project.eco_ar.feature_profile.domain.export.CSVReportsExporter
+import diploma.project.eco_ar.feature_profile.domain.export.PDFReportsExporter
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.File
 
-@OptIn(FlowPreview::class)
 class ReportsViewModel(
-    private val reportsRepository: ReportsRepository,
-    private val reportMapper: ReportMapper,
-    private val stringProvider: StringProvider
+    reportsType: SuperInfoLayer,
+    private val airReportsRepository: AirReportsRepository,
+    private val soilReportsRepository: SoilReportsRepository,
+    private val waterReportsRepository: WaterReportsRepository,
+    private val csvReportsExporter: CSVReportsExporter,
+    private val pdfReportsExporter: PDFReportsExporter
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ReportsUiState())
+    private val _uiState = MutableStateFlow(ReportsUiState(reportsType = reportsType))
     val uiState = _uiState.asStateFlow()
 
     private val _events = Channel<ReportsEvent>()
     val events = _events.receiveAsFlow()
 
     init {
-        viewModelScope.launch {
-            reportsRepository.getReports()
-                .onSuccess { reports ->
+        when (uiState.value.reportsType) {
+            SuperInfoLayer.AIR -> {
+                viewModelScope.launch {
                     _uiState.update {
                         it.copy(
-                            reports = reports.toImmutableList()
+                            loadingAirLists = true
+                        )
+                    }
+
+                    airReportsRepository.getReportsLists()
+                        .onSuccess { lists ->
+                            _uiState.update {
+                                it.copy(
+                                    airLists = lists
+                                        .map { list -> AirReportsList(list.id, list.name, list.reportsSize) }
+                                        .toImmutableList()
+                                )
+                            }
+                        }
+
+                    _uiState.update {
+                        it.copy(
+                            loadingAirLists = false
                         )
                     }
                 }
+            }
+            SuperInfoLayer.SOIL -> {
+                viewModelScope.launch {
+                    _uiState.update {
+                        it.copy(
+                            loadingSoilLists = true
+                        )
+                    }
+
+                    soilReportsRepository.getReportsLists()
+                        .onSuccess { lists ->
+                            _uiState.update {
+                                it.copy(
+                                    soilLists = lists
+                                        .map { list -> SoilReportsList(list.id, list.name, list.reportsSize) }
+                                        .toImmutableList()
+                                )
+                            }
+                        }
+
+                    _uiState.update {
+                        it.copy(
+                            loadingSoilLists = false
+                        )
+                    }
+                }
+            }
+            SuperInfoLayer.WATER -> {
+                viewModelScope.launch {
+                    _uiState.update {
+                        it.copy(
+                            loadingWaterLists = true
+                        )
+                    }
+
+                    waterReportsRepository.getReportsLists()
+                        .onSuccess { lists ->
+                            _uiState.update {
+                                it.copy(
+                                    waterLists = lists
+                                        .map { list -> WaterReportsList(list.id, list.name, list.reportsSize) }
+                                        .toImmutableList()
+                                )
+                            }
+                        }
+
+                    _uiState.update {
+                        it.copy(
+                            loadingWaterLists = false
+                        )
+                    }
+                }
+            }
         }
     }
 
     fun onAction(action: ReportsAction) {
         when (action) {
-            is ReportsAction.ExportToPDF -> exportToPDF(action.context)
-            is ReportsAction.ExportToCSV -> exportToCSV(action.context)
+            is ReportsAction.LoadReportsForList -> loadReportsForList(action.listId)
+
+            is ReportsAction.ExportToCSV -> exportToCSV(action.context, action.listId)
+            is ReportsAction.ExportToPDF -> exportAirReportsToPDF(action.context, action.listId)
         }
     }
 
-    // Maybe export texts to resources
-    private fun exportToPDF(context: Context) {
-        try {
-            val pdfDocument = PdfDocument()
-            val titlePaint = Paint().apply { isFakeBoldText = true; textSize = 18f; color = Color.BLACK }
-            val headerPaint = Paint().apply { isFakeBoldText = true; textSize = 14f; color = Color.DKGRAY }
-            val textPaint = Paint().apply { textSize = 12f; color = Color.BLACK }
-
-            val pageWith = 595
-            val pageHeight = 842
-            var pageNumber = 1
-
-            var pageInfo = PdfDocument.PageInfo.Builder(pageWith, pageHeight, pageNumber).create()
-            var page = pdfDocument.startPage(pageInfo)
-            var canvas = page.canvas
-            var yPosition = 50f
-
-            canvas.drawText("Детальний звіт по якості повітря", 40f, yPosition, titlePaint)
-            yPosition += 40f
-
-            uiState.value.reports.forEach { report ->
-                if (yPosition > 720f) {
-                    pdfDocument.finishPage(page)
-                    pageNumber++
-                    pageInfo = PdfDocument.PageInfo.Builder(pageWith, pageHeight, pageNumber).create()
-                    page = pdfDocument.startPage(pageInfo)
-                    canvas = page.canvas
-                    yPosition = 50f
+    private fun loadReportsForList(listId: String) {
+        when (uiState.value.reportsType) {
+            SuperInfoLayer.AIR -> {
+                uiState.value.airLists.find { it.id == listId }?.let { list ->
+                    viewModelScope.launch {
+                        list.loadReports(airReportsRepository.getReportsForList(listId).getOrNull())
+                    }
                 }
-
-                canvas.drawText("Звіт #${report.id} від ${report.dateTimeFormatted()}", 40f, yPosition, headerPaint)
-                yPosition += 20f
-
-                canvas.drawText(
-                    "Loc: ${report.coordinates.first}, ${report.coordinates.second} | Temp: ${report.temperature}°C | Hum: ${report.humidity}%",
-                    50f, yPosition, textPaint
-                )
-                yPosition += 18f
-
-                canvas.drawText(
-                    "AQI: ${report.aqi} | PM2.5: ${report.pm2point5} | PM10: ${report.pm10} | CO: ${report.co}",
-                    50f, yPosition, textPaint
-                )
-                yPosition += 18f
-
-                canvas.drawText(
-                    "NO2: ${report.no2} | O3: ${report.o3} | Wind: ${report.windSpeed}m/s (${report.windDegrees}°)",
-                    50f, yPosition, textPaint
-                )
-                yPosition += 30f
             }
-
-            pdfDocument.finishPage(page)
-
-            val fileName = "reports_${System.currentTimeMillis()}.csv"
-            val tempFile = File(context.cacheDir, fileName)
-            pdfDocument.writeTo(tempFile.outputStream())
-            pdfDocument.close()
-
-            val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                tempFile
-            )
-
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "application/pdf"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            SuperInfoLayer.SOIL -> {
+                uiState.value.soilLists.find { it.id == listId }?.let { list ->
+                    viewModelScope.launch {
+                        list.loadReports(soilReportsRepository.getReportsForList(listId).getOrNull())
+                    }
+                }
             }
-
-            val chooserIntent = Intent.createChooser(intent, stringProvider.provide(R.string.send_report_via))
-            context.startActivity(chooserIntent)
-
-        } catch (e: Exception) {
-            _events.trySend(ReportsEvent.ExportToPDFFailure(e.message))
+            SuperInfoLayer.WATER -> {
+                uiState.value.waterLists.find { it.id == listId }?.let { list ->
+                    viewModelScope.launch {
+                        list.loadReports(waterReportsRepository.getReportsForList(listId).getOrNull())
+                    }
+                }
+            }
         }
     }
 
-    private fun exportToCSV(context: Context) {
-        try {
-            val csvData = reportMapper.formatForCSV(uiState.value.reports)
-            val fileName = "reports_${System.currentTimeMillis()}.csv"
-
-            val tempFile = File(context.cacheDir, fileName)
-            tempFile.writeText(csvData)
-
-            val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                tempFile
-            )
-
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/csv"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    private fun exportAirReportsToPDF(context: Context, listId: String) {
+        when (uiState.value.reportsType) {
+            SuperInfoLayer.AIR -> {
+                pdfReportsExporter.exportAirToPDF(
+                    context = context,
+                    reports = uiState.value.airLists.find { it.id == listId }?.reports?.value ?: return,
+                    onError = { e ->
+                        _events.trySend(ReportsEvent.ExportToPDFFailure(e.message))
+                    }
+                )
             }
+            SuperInfoLayer.SOIL -> {
+                pdfReportsExporter.exportSoilToPDF(
+                    context = context,
+                    reports = uiState.value.soilLists.find { it.id == listId }?.reports?.value ?: return,
+                    onError = { e ->
+                        _events.trySend(ReportsEvent.ExportToPDFFailure(e.message))
+                    }
+                )
+            }
+            SuperInfoLayer.WATER -> {
+                pdfReportsExporter.exportWaterToPDF(
+                    context = context,
+                    reports = uiState.value.waterLists.find { it.id == listId }?.reports?.value ?: return,
+                    onError = { e ->
+                        _events.trySend(ReportsEvent.ExportToPDFFailure(e.message))
+                    }
+                )
+            }
+        }
+    }
 
-            val chooserIntent = Intent.createChooser(intent, stringProvider.provide(R.string.send_report_via))
-
-            context.startActivity(chooserIntent)
-        } catch (e: Exception) {
-            _events.trySend(ReportsEvent.ExportToCSVFailure(e.message))
+    private fun exportToCSV(context: Context, listId: String) {
+        when (uiState.value.reportsType) {
+            SuperInfoLayer.AIR -> {
+                csvReportsExporter.exportAirToCSV(
+                    context = context,
+                    reports = uiState.value.airLists.find { it.id == listId }?.reports?.value ?: return,
+                    onError = { e ->
+                        _events.trySend(ReportsEvent.ExportToCSVFailure(e.message))
+                    }
+                )
+            }
+            SuperInfoLayer.SOIL -> {
+                csvReportsExporter.exportSoilToCSV(
+                    context = context,
+                    reports = uiState.value.soilLists.find { it.id == listId }?.reports?.value ?: return,
+                    onError = { e ->
+                        _events.trySend(ReportsEvent.ExportToCSVFailure(e.message))
+                    }
+                )
+            }
+            SuperInfoLayer.WATER -> {
+                csvReportsExporter.exportWaterToCSV(
+                    context = context,
+                    reports = uiState.value.waterLists.find { it.id == listId }?.reports?.value ?: return,
+                    onError = { e ->
+                        _events.trySend(ReportsEvent.ExportToCSVFailure(e.message))
+                    }
+                )
+            }
         }
     }
 }

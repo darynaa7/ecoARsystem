@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.filament.utils.KTX1Loader
-import diploma.project.eco_ar.core.ui.theme.LocalColorTheme
 import diploma.project.eco_ar.feature_ar.domain.InfoLayer
 import io.github.sceneview.SceneView
 import io.github.sceneview.SurfaceType
@@ -37,7 +36,6 @@ fun CylinderScene(
     value: Float?
 ) {
     val context = LocalContext.current
-    val colorTheme = LocalColorTheme.current
 
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
@@ -90,41 +88,13 @@ fun CylinderScene(
     val safeBgHeight = if (bgHeight <= 0f) 0.001f else bgHeight
     val bgPositionY = remember(safeBgHeight) { -1f + (safeBgHeight / 2f) }
 
-    val cylinderColor = remember (layer) {
-        when (layer) {
-            InfoLayer.TEMPERATURE -> colorTheme.colorTemperatures
-            InfoLayer.HUMIDITY -> colorTheme.colorHumidities
-            InfoLayer.PRESSURE -> colorTheme.colorPressures
-            InfoLayer.WIND_SPEED -> colorTheme.colorWindSpeeds
-            InfoLayer.WIND_DEGREE -> colorTheme.colorWindDegrees
-            InfoLayer.AQI -> colorTheme.colorAQIs
-            InfoLayer.PM2_5 -> colorTheme.colorPM2point5s
-            InfoLayer.PM10 -> colorTheme.colorPM10s
-            InfoLayer.NO2 -> colorTheme.colorNO2s
-            InfoLayer.O3 -> colorTheme.colorO3s
-            InfoLayer.CO -> colorTheme.colorCOs
-        }
-    }
+    val cylinderColor = InfoLayer.colorFor(layer)
 
     val backgroundCylinderColor = remember(cylinderColor) {
         cylinderColor.copy(alpha = 0.4f)
     }
 
-    val textColor = remember (layer) {
-        when (layer) {
-            InfoLayer.TEMPERATURE -> colorTheme.colorTemperatures.toArgb()
-            InfoLayer.HUMIDITY -> colorTheme.colorHumidities.toArgb()
-            InfoLayer.PRESSURE -> colorTheme.colorPressures.toArgb()
-            InfoLayer.WIND_SPEED -> colorTheme.colorWindSpeeds.toArgb()
-            InfoLayer.WIND_DEGREE -> colorTheme.colorWindDegrees.toArgb()
-            InfoLayer.AQI -> colorTheme.colorAQIs.toArgb()
-            InfoLayer.PM2_5 -> colorTheme.colorPM2point5s.toArgb()
-            InfoLayer.PM10 -> colorTheme.colorPM10s.toArgb()
-            InfoLayer.NO2 -> colorTheme.colorNO2s.toArgb()
-            InfoLayer.O3 -> colorTheme.colorO3s.toArgb()
-            InfoLayer.CO -> colorTheme.colorCOs.toArgb()
-        }
-    }
+    val textColor = InfoLayer.colorFor(layer).toArgb()
 
     var backgroundCylinderNode by remember { mutableStateOf<CylinderNode?>(null) }
     var optimalCylinderNode by remember { mutableStateOf<CylinderNode?>(null) }
@@ -180,7 +150,7 @@ fun CylinderScene(
 
         valueTextNode?.apply {
             position = Position(x = 0.35f, y = -1f + h + 0.1f, z = distanceToCamera)
-            text = "%.2f".format(value)
+            text = value?.let { "%.2f".format(value) } ?: "0.00"
             this.textColor = textColor
             isVisible = false
             isVisible = true

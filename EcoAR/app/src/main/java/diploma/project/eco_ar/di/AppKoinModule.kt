@@ -22,11 +22,7 @@ val AppKoinModule = module {
             override suspend fun isUserAuthorized(): Boolean {
                 val refreshResult = authRepository.checkAndRefresh()
 
-                return if (refreshResult.isSuccess) {
-                    authRepository.savedUserDataStore.now() != null
-                } else {
-                    false
-                }
+                return refreshResult.isSuccess && authRepository.savedUserDataStore.now() != null
             }
         }
     }

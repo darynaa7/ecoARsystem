@@ -17,5 +17,5 @@
     <string name="repeat_password">Повторіть пароль</string>
     <string name="profile_editing">Редагування</string>
     <string name="permission_already_granted">Дозвіл уже надано</string>
-    <string name="send_report_via">Відправити звіт через...</string>
+    <string name="send_report_via">Відправити звіт через…</string>
 </resources>

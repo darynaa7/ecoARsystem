@@ -5,8 +5,11 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import diploma.project.eco_ar.core.data.common.http.HttpClient
-import diploma.project.eco_ar.core.data.mappers.ReportMapper
-import diploma.project.eco_ar.core.data.repository.ReportsRepository
+import diploma.project.eco_ar.core.data.mappers.RecommendationsMapper
+import diploma.project.eco_ar.core.data.mappers.ReportsMapper
+import diploma.project.eco_ar.core.data.repository.AirReportsRepository
+import diploma.project.eco_ar.core.data.repository.SoilReportsRepository
+import diploma.project.eco_ar.core.data.repository.WaterReportsRepository
 import diploma.project.eco_ar.core.data.repository.WeatherDataRepository
 import diploma.project.eco_ar.core.domain.string.StringProvider
 import diploma.project.eco_ar.core.domain.validation.ValidationChecker
@@ -22,11 +25,14 @@ val CoreKoinModule = module {
 
     single<HttpClient> { HttpClient }
 
-    singleOf(::ReportsRepository)
+    singleOf(::AirReportsRepository)
+    singleOf(::SoilReportsRepository)
+    singleOf(::WaterReportsRepository)
     singleOf(::WeatherDataRepository)
 
     singleOf(::StringProvider)
     singleOf(::ValidationChecker)
 
-    singleOf(::ReportMapper)
+    singleOf(::ReportsMapper)
+    singleOf(::RecommendationsMapper)
 }

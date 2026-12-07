@@ -12,8 +12,5 @@
     <string name="select_source">Виберіть джерело:</string>
     <string name="camera_permission_not_granted">Дозвіл на камеру не наданий</string>
     <string name="name_cannot_be_empty">Ім\'я не може бути порожнім</string>
-    <string name="aq_clean">Чисте повітря</string>
-    <string name="aq_medium">Середній рівень</string>
-    <string name="aq_bad">Погіршена якість</string>
-    <string name="aq_polluted">Сильне забруднення</string>
+    <string name="please_allow_fine_location_please">Дозвольте отримувати точну локацію будь ласка.</string>
 </resources>

@@ -28,6 +28,7 @@ fun TopBar(
     textColor: Color = LocalColorTheme.current.colorTextDark,
     backPressedButtonColor: Color = LocalColorTheme.current.colorButtonVector,
     endContent: (@Composable BoxScope.() -> Unit)? = null,
+    overlayContent: (@Composable BoxScope.() -> Unit)? = null,
     onBackPressed: (() -> Unit)? = null
 ) {
     Column(
@@ -64,6 +65,7 @@ fun TopBar(
                 )
             }
             endContent?.invoke(this)
+            overlayContent?.invoke(this)
         }
     }
 }
@@ -75,6 +77,7 @@ fun TopBar(
     textColor: Color = LocalColorTheme.current.colorTextDark,
     backPressedButtonColor: Color = LocalColorTheme.current.colorButtonVector,
     endContent: (@Composable BoxScope.() -> Unit)? = null,
+    overlayContent: (@Composable BoxScope.() -> Unit)? = null,
     onBackPressed: (() -> Unit)? = null
 ) {
     TopBar(
@@ -83,6 +86,7 @@ fun TopBar(
         textColor = textColor,
         backPressedButtonColor = backPressedButtonColor,
         endContent = endContent,
+        overlayContent = overlayContent,
         onBackPressed = onBackPressed
     )
 }

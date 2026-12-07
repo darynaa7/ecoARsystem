@@ -24,12 +24,12 @@ fun ColumnScope.Spacer(weight: Float) {
 }
 
 @Composable
-fun ColumnScope.SpacerStatusBar() {
+fun SpacerStatusBar() {
     Spacer(modifier = Modifier.statusBarsPadding())
 }
 
 @Composable
-fun ColumnScope.SpacerNavigationBar() {
+fun SpacerNavigationBar() {
     Spacer(modifier = Modifier.navigationBarsPadding())
 }
 

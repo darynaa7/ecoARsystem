@@ -36,6 +36,7 @@ class ColorTheme {
 
     val colorDivider = Color(0xFFB8BEC9)
 
+    // AIR
     val colorTemperatures = Color(0xFFFF5722)
     val colorHumidities = Color(0xFF2196F3)
     val colorPressures = Color(0xFF9C27B0)
@@ -47,6 +48,15 @@ class ColorTheme {
     val colorNO2s = Color(0xFF8BC34A)
     val colorO3s = Color(0xFF03A9F4)
     val colorCOs = Color(0xFF424242)
+    val colorPhs = Color(0xFFE91E63)
+    val colorClays = Color(0xFFD7CCC8)
+    val colorNitrogen = Color(0xFF81C784)
+    val colorOrganic = Color(0xFF4E342E)
+    val colorSands = Color(0xFFFFD54F)
+    val colorSilts = Color(0xFF90A4AE)
+    val colorRains = Color(0xFF00BCD4)
+    val colorWaterTemps = Color(0xFF0288D1)
+    val colorRisks = Color(0xFFD32F2F)
 }
 
 val LocalColorTheme = compositionLocalOf { ColorTheme() }

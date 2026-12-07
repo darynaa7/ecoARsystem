@@ -43,6 +43,7 @@ fun SignUpScreen(
             labelText = stringResource(R.string.name),
             leadingIconResId = diploma.project.eco_ar.core.R.drawable.icon_person
         )
+        Spacer(10.dp)
         TextField(
             modifier = Modifier.fillMaxWidth(),
             text = uiState.email,
@@ -53,6 +54,7 @@ fun SignUpScreen(
             labelText = stringResource(R.string.email),
             leadingIconResId = diploma.project.eco_ar.core.R.drawable.icon_mail
         )
+        Spacer(10.dp)
         TextField(
             modifier = Modifier.fillMaxWidth(),
             text = uiState.password,
@@ -63,6 +65,7 @@ fun SignUpScreen(
             labelText = stringResource(R.string.password),
             leadingIconResId = diploma.project.eco_ar.core.R.drawable.icon_lock
         )
+        Spacer(10.dp)
         TextField(
             modifier = Modifier.fillMaxWidth(),
             text = uiState.repeatedPassword,
